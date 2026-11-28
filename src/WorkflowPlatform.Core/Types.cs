@@ -36,7 +36,35 @@ public sealed class WorkflowDefinition
 }
 
 //Step                     │ name, kind
-public sealed record WorkflowStep(string Name, StepKind Kind);
+public sealed record WorkflowStep
+{
+    public WorkflowStep(string name, StepKind kind)
+    {
+        Name = name;
+        Kind = kind; // Runs the 'init' guard on construction
+    }
+
+    public string Name { get; init; }
+
+    public StepKind Kind
+    {
+        get;
+        init
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(Kind),
+                    value,
+                    $"Undefined {nameof(StepKind)} value: {value}.");
+            }
+
+            field = value;
+        }
+    }
+    public bool IsTerminal => Kind == StepKind.End;
+    public bool IsStart => Kind == StepKind.Start;
+}
 
 //StepKind                 │ Start, ManualTask, Approval, AutomatedAction, Decision, End
 public enum StepKind
@@ -91,18 +119,39 @@ public sealed class WorkflowInstance
     public WorkflowStep CurrentStep { get; private set; }
     public IImmutableList<AuditEntry> AuditTrail { get; private set; }
 
-    public WorkflowInstance(InstanceId id, WorkflowDefinition definition, WorkflowStep currentStep, IEnumerable<AuditEntry> auditTrail)
+    public WorkflowInstance(InstanceId id, WorkflowDefinition definition, WorkflowStep workflowStep, IEnumerable<AuditEntry> auditTrail)
     {
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(workflowStep);
+        if (!definition.Steps.Contains(workflowStep))
+        {
+            throw new InvalidStartStepException($"Workflow instance must start at a step that is part of the definition's steps. Provided step: {workflowStep.Name}");
+        }
+        if (!workflowStep.IsStart)
+        {
+            throw new InvalidStartStepException($"Workflow instance must start at a valid start step. Provided step: {workflowStep.Name}");
+        }
         Id = id;
         Definition = definition;
-        CurrentStep = currentStep;
+        CurrentStep = workflowStep;
         AuditTrail = auditTrail.ToImmutableList();
     }
 
-    public void MoveToNextStep(WorkflowStep nextStep, string actor, string action, string? comment = null)
+    public void MoveToNextStep(Transition transition, string actor, string? comment = null)
     {
-        var auditEntry = new AuditEntry(actor, action, CurrentStep, nextStep, DateTimeOffset.UtcNow, comment);
-        CurrentStep = nextStep;
+        ArgumentException.ThrowIfNullOrWhiteSpace(actor);
+        ArgumentNullException.ThrowIfNull(transition);
+
+        if (CurrentStep.IsTerminal)
+        {
+            throw new TerminalTransitionException($"Cannot transition from terminal step {CurrentStep.Name}");
+        }
+        if (CurrentStep != transition.FromStep || !Definition.Transitions.Contains(transition))
+        {
+            throw new InvalidTransitionException($"Invalid transition from {CurrentStep.Name} to {transition.ToStep.Name}");
+        }
+        var auditEntry = new AuditEntry(actor, transition.Name, CurrentStep, transition.ToStep, DateTimeOffset.UtcNow, comment);
+        CurrentStep = transition.ToStep;
         var list = AuditTrail.Add(auditEntry);
         AuditTrail = list;
     }

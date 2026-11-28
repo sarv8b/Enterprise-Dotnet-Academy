@@ -53,3 +53,22 @@ public sealed class ApprovalHandler : StepHandler
     public ApprovalHandler(string approver) { _approver = approver; }
     protected override string BuildLabel() => $"Approval by {_approver ?? "<null>"}";
 }
+
+public static class Exercise12Types
+{
+    public static bool IsTerminalStep(StepKind stepKind)
+    {
+#pragma warning disable CS8524 // The switch expression does not handle some values of its input type (it is not exhaustive) involving an unnamed enum value.
+        bool isTerminal = stepKind switch
+        {
+            StepKind.Start => false,
+            StepKind.ManualTask => false,
+            StepKind.Approval => false,
+            StepKind.AutomatedAction => false,
+            StepKind.Decision => false,
+            StepKind.End => true
+        };
+#pragma warning restore CS8524 // The switch expression does not handle some values of its input type (it is not exhaustive) involving an unnamed enum value.
+        return isTerminal;
+    }
+}
