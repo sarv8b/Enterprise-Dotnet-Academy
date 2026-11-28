@@ -10,13 +10,13 @@
 | Item | Value |
 |---|---|
 | Current phase | Phase 1 — C# and .NET Fundamentals |
-| Current topic | P1.2 OOP, interfaces, inheritance, polymorphism — **IN PROGRESS** (`P1.2-E1` done; `P1.2-E2` next) |
-| Current project milestone | M0 — Repository foundation **COMPLETE** (2026-11-05); M1 — In-memory console engine **IN PROGRESS** (domain types added in `P1.1-E2`) |
-| Topics mastered | 2 / 54 (P1.6, P1.1) |
-| Exercises completed | 6 (`M0-E1`, `P1.6-E1b`, `P1.6-E2`, `P1.1-E1`, `P1.1-E2`, `P1.2-E1`) |
-| Sessions completed | 5 (Session 6 in progress) |
-| Last session | Session 6 — 2026-11-14 to 2026-11-18 (in progress) — warm-up, P1.2 concept intro, `P1.2-E1` Dispatch and encapsulation |
-| Next session | Continue Session 6 — `P1.2-E2` Protect `WorkflowInstance` invariants (see §9) |
+| Current topic | P1.3 Generics, delegates, events, LINQ — **NOT STARTED** (next) |
+| Current project milestone | M0 — Repository foundation **COMPLETE** (2026-11-05); M1 — In-memory console engine **IN PROGRESS** (BR-05/BR-10 enforced in `P1.2-E2`) |
+| Topics mastered | 3 / 54 (P1.6, P1.1, P1.2) |
+| Exercises completed | 7 (`M0-E1`, `P1.6-E1b`, `P1.6-E2`, `P1.1-E1`, `P1.1-E2`, `P1.2-E1`, `P1.2-E2`) |
+| Sessions completed | 6 |
+| Last session | Session 6 — 2026-11-14 to 2026-11-28 — warm-up, P1.2 concept intro, `P1.2-E1`, `P1.2-E2`, P1.2 understanding check → P1.2 MASTERED |
+| Next session | Session 7 — P1.3 concept intro, starting with deferred execution + closures (see §9) |
 
 ---
 
@@ -50,7 +50,7 @@
 | ID | Topic | Status | Evidence (exercises / check) | Notes |
 |---|---|---|---|---|
 | P1.1 | C# types, classes, structs, records | MASTERED | Implemented independently: `P1.1-E2` (M1 domain types in `src/WorkflowPlatform.Core`, 10 tests, no assistant, hint level 2–3, no solution revealed). Understanding check passed S5: `ImmutableArray` mini-check (1)–(3) all correct; UTC offset predicted correctly at H. Own-words trade-off: `WorkflowDefinition` is a class because a record's `with` could keep ID + version while changing contents; "`ImmutableArray` protects the container, not its contents". Earlier: `P1.1-E1` (predictions + learning tests). | Mastered 2026-11-14 after four review rounds on `P1.1-E2`. Phase 1 exit criterion "choose class/struct/record and justify" met. |
-| P1.2 | OOP, interfaces, inheritance, polymorphism | IN PROGRESS | `P1.2-E1` (S6): all dispatch predictions proven by 12 learning tests; CS0506 and CS0108 recorded; contrast experiments disproved own "virtual decides it" theory. Hint level 2–3 on reasoning; test names mentor-provided on request. | Not yet MASTERED: needs `P1.2-E2` implemented independently (encapsulating BR-05/BR-10, inheritance vs composition). S1 hiding misconception resolved (§6.3). |
+| P1.2 | OOP, interfaces, inheritance, polymorphism | MASTERED | Implemented independently: `P1.2-E2` (BR-05/BR-10 and constructor guards in `WorkflowInstance`, abstract `BusinessRuleException` + sealed subclasses, `init` guard on `StepKind`; code hint level 2–3, no solution revealed; every guard proven by a test that fails without it). Understanding check passed S6: three-line summary + design question (composition for automated-step behaviour, abstract base vs sealed leaves, bugs vs business outcomes) + follow-ups F1/F2. Own-words trade-offs: enum + switch vs class hierarchy (cheap new behaviour vs cheap new kind); the console catches `BusinessRuleException` while guard exceptions pass through. Earlier: `P1.2-E1` (dispatch predictions + 12 learning tests). | Mastered 2026-11-28 after five review rounds on `P1.2-E2`. Part A design questions reached hint level 4 (Q3/Q4 explained on request). S1 hiding misconception resolved (§6.3). |
 | P1.3 | Generics, delegates, events, LINQ | NOT STARTED | — | Diagnostic S1: partial — `ToList()` snapshot right; deferred execution + captured variable wrong |
 | P1.4 | Exception handling and resource management | NOT STARTED | — | Diagnostic S1: gap — missed `throw ex;` and missing error context |
 | P1.5 | Collections and nullable reference types | NOT STARTED | — | Diagnostic S1: partial — knows NRT doesn't throw; thought non-nullable can't be null at runtime |
@@ -145,6 +145,7 @@
 
 - P1.6 .NET SDK, CLI, project files, NuGet — MASTERED on 2026-11-08 (evidence: `M0-E1` independent; `P1.6-E1b` check passed in Session 3; follow-up `P1.6-E2`)
 - P1.1 C# types, classes, structs, records — MASTERED on 2026-11-14 (evidence: `P1.1-E2` independent; mini-check and own-words design reasoning passed in Session 5; earlier `P1.1-E1`)
+- P1.2 OOP, interfaces, inheritance, polymorphism — MASTERED on 2026-11-28 (evidence: `P1.2-E2` independent; design-decision check + follow-ups passed in Session 6; earlier `P1.2-E1`)
 
 <!-- Format: - P1.1 C# types, classes, structs, records — MASTERED on YYYY-MM-DD (evidence: P1.1-E2, check passed in Session N) -->
 
@@ -163,6 +164,7 @@ Session 1's calibration diagnostic was a check, not an exercise, and is not list
 | `P1.1-E2` | Model the M1 domain types (class / struct / record, immutability, equality) | P1.1 | 2026-11-14 | 2–3 (hints as questions throughout; one mini-check experiment assigned; no code given). No assistant used (confirmed). | No | Passed after four review rounds. Round 1: types in the test project with no namespace (CA1852), code contradicting the design table (`WorkflowDefinition` record, `AuditEntry` readonly struct, custom `StepKind` struct), audit-trail `Add` result discarded (BR-08 data loss), no equality. Round 2: types moved to `src/WorkflowPlatform.Core`, `enum StepKind`, `sealed record` step/transition, `WorkflowDefinition` class with `Id`+`Version` equality, defensive copy via `IEnumerable` → `ToImmutableList()`, `WorkflowInstance` equality by `Id`, CS8858 recorded for `with`. Round 3: audit-trail fix exposed a public mutable `List` (BR-08 tampering), test bypassed `MoveToNextStep`. Round 4: `IImmutableList` + `private set`, `AuditTrail = AuditTrail.Add(...)`, `Clear()`-from-outside test, UTC normalised in `AuditEntry` with a `+05:30` test, three equality tests. Gates: build (`-warnaserror`) 0/0, test 22/22, format clean. Commits `784c63c`, `1922e12`, `f6e570f`, `cd13c4d` on `main`. | P1.2 (`P1.2-E1`) |
 
 | `P1.2-E1` | Dispatch and encapsulation: predict, then prove with learning tests | P1.2 | 2026-11-18 | 2–3 for the reasoning (slot rule and interface-map hints, contrast experiments proposed by the mentor). **Assisted:** test names/skeleton (level 4, at Sarvesh's request, "naming takes time") and AAA sections (`1606004`, mentor, at Sarvesh's request as convention-only work). Predictions, test bodies, contrast types and diagnostic evidence are Sarvesh's own. Predictions made before running by Sarvesh's account; not committed first. | No | Passed. Part A after three rounds: first-round misses Q3c (L), Q4b (M), Q6 (M, right mechanism but answered `null`), Q7b (H). Contrast explanation took three attempts ("virtual vs not" → disproved by own predictions (i)/(ii) → "interface re-declared, map rebuilt"). Part B after two rounds: contrast tests were `Assert.True(true)` placeholders → real types `AuditedNotifier2`/`LoggedNotifier2`; Q6 analyzer check "none". Gates: build (`-warnaserror`) 0/0, test 36/36, format clean. Commits `c6df582` (`main`), `1606004` (branch `test/p1.2-dispatch-aaa`). | `P1.2-E2` |
+| `P1.2-E2` | Protect `WorkflowInstance` invariants (BR-05, BR-10, valid start step) | P1.2 | 2026-11-28 | Part A (design questions): 2–3 on Q1/Q2; **4 on Q3/Q4** (CS8509 vs CS8524, the enum-switch vs hierarchy trade-off table, and the bug vs business-outcome exception table explained at Sarvesh's request). Parts B/C (code and tests): 2–3 (pointers to gaps; guard-removal results shared each round; no code given). | No | Passed after five review rounds. R1: start step hard-coded as `"Start"` (would reject every Incident Management move), BR-10 check after BR-05 (never fired), no `StepKind` boundary guard, one message-only exception named `BaseException`, no new tests, old `action` argument silently became `comment`. R2: constructor hole reopened, null transition → business exception; guard removal showed the `FromStep` half, the `Contains` half and the enum guard each had **no** failing test. R3: `Assert.Throws<ArgumentException>` vs thrown `ArgumentOutOfRangeException` (exact type), constructor checked kind but not membership, `FromStep` test still caught by `Contains`, format failed. R4: `FromStep` test sent from/to swapped (still not in the definition), membership check made the `IsStart` test unreachable. R5: every guard caught by its own test (7 guards, `[Theory]` for blank actors). Own experiment: CS8524 (unnamed enum value) vs CS8509 (missing named member). Gates: build (`-warnaserror`) 0/0, test 51/51, format clean. Squash-merged to `main` as `73480dc`. | P1.3 (`P1.3-E1`) |
 
 **Hint levels:** 0 = none · 1 = nudge · 2 = direction · 3 = specific pointer · 4 = partial code · 5 = full solution (explicitly requested)
 
@@ -208,21 +210,30 @@ Items are added only after an explanation check or independent implementation.
 - [P1.2] Interface re-implementation: re-declaring an interface rebuilds the interface map for that class, binding to its own public member; otherwise the map is inherited from the declaring class. `virtual` is not the deciding factor — proven by own contrast experiments (i)/(ii), `P1.2-E1` (2026-11-18).
 - [P1.2] `new` changes no behaviour: hiding happens anyway; `new` acknowledges deliberate hiding, silencing the compiler warning (CS0108) and telling reviewers. Overriding a non-virtual member is CS0506 — `P1.2-E1` (2026-11-18).
 - [P1.2] A virtual call from a base constructor runs the derived override before the derived constructor body, so derived fields are still unassigned; no analyzer flagged it under `latest-recommended` — `P1.2-E1` Q6 (2026-11-18).
+- [P1.2] Encapsulating invariants: the domain object enforces BR-05/BR-10 itself (transition must exist in **this** definition **and** start from the current step; no move out of an `End` step; start step must be in the definition and be a Start step), and a rejected move leaves state unchanged — `P1.2-E2` (2026-11-28).
+- [P1.2] Taking a `Transition` instead of a target step: the action name comes from the definition (no magic strings, `LNG-9`) and two transitions to the same step stay distinguishable — `P1.2-E2` Part A Q1 (2026-11-28).
+- [P1.2] Step comparison must be by value so the check survives reloads (new objects from SQL in M4); `WorkflowStep` gets that from being a record. Putting a handler object inside the record would break it (handlers compare by reference), and records also compare runtime type (`EqualityContract`) — Part A Q2, follow-up F1 (2026-11-28).
+- [P1.2] Enum + `switch` vs class hierarchy: a switch makes a new **behaviour** cheap and a new **kind** expensive (CS8509 finds every switch); a hierarchy is the reverse. A single yes/no rule needs no switch (`IsTerminal => Kind == StepKind.End`) — own CS8524/CS8509 experiment and design check (2026-11-28).
+- [P1.2] Composition for behaviour that varies per instance of the same kind (automated actions): every automated step has the same `StepKind`, so the step carries a key as data and a handler is looked up for it — design check 2a, follow-up F2 (2026-11-28). Keyed DI services deferred to P2.5.
+- [P1.2] `abstract` base exception (never thrown directly, groups rule violations) with `sealed` leaves (`LNG-6`); the console catches the base, while guard exceptions (`ArgumentException`, a bug) pass to the process boundary (`ERR-3`) — design check 2c, Part 1.3 (2026-11-28).
+- [P1.2] Validating a positional record value in a redeclared property's `init` accessor (C# 14 `field`), so both the constructor and `with` go through the guard — `P1.2-E2` (2026-11-28).
+- [Testing] `Assert.Throws<T>` requires the **exact** type (`ThrowsAny<T>` accepts subtypes); `ThrowIfNullOrWhiteSpace` throws `ArgumentNullException` for null and `ArgumentException` for blank — found via a failing test and applied without a hint, `P1.2-E2` (2026-11-28).
 - [GIT] Line-ending policy: `.gitattributes` (`* text=auto eol=lf`, binary exclusions) plus `end_of_line = lf` in `.editorconfig` — implemented independently in `d1b6dfe` (2026-11-05).
 - [DOC] Writing an ADR with real alternatives, honest costs and working rules — `docs/adr/0001` (2026-11-05).
 
 ### 6.2 Concepts I struggle with
 
-Each item stays here until a later exercise shows it is resolved. Items marked S1 come from the Session 1 calibration diagnostic (2026-11-04); S2 from Session 2 (2026-11-05); S3 from Session 3 (2026-11-07 to 2026-11-08); S4 from Session 4 (2026-11-09 to 2026-11-10); S5 from Session 5 (2026-11-11 to 2026-11-14); S6 from Session 6 (2026-11-14 to 2026-11-18).
+Each item stays here until a later exercise shows it is resolved. Items marked S1 come from the Session 1 calibration diagnostic (2026-11-04); S2 from Session 2 (2026-11-05); S3 from Session 3 (2026-11-07 to 2026-11-08); S4 from Session 4 (2026-11-09 to 2026-11-10); S5 from Session 5 (2026-11-11 to 2026-11-14); S6 from Session 6 (2026-11-14 to 2026-11-28).
 
-- [Process] **Confidence calibration (S4, S5, S6)** — in `P1.1-E1` Part A both wrong answers that carried a label were marked **H** (Q1 bonus, Q2). S5: labels were still left off the warm-up and the mini-check (asked three times); the one H-labelled prediction (UTC offset `+05:30`) was correct. S6: **labelling now happens unprompted (progress)**, and `P1.2-E1` Part A misses were mostly at M/L. Still H-and-wrong: warm-up Q2a line 1 and the Q2b reasoning (reversed), Q7b first answer, the second contrast explanation, and the Q7b "interface map" answer. Pattern: H is given to *explanations* that don't cover every observed case. Plan: before saying H, check "does every term in my answer apply to this code, and does it predict the odd case?"
-- [Testing] **Tests that cannot fail (S6)** — the warm-up test reused the same step instances in both transitions (passes even if nested equality were by reference), and the first `P1.2-E1` contrast tests were `Assert.True(true)`. Both fixed after review. Habit to build: before submitting a test, ask "would this fail if my belief were wrong?"
-- [Process] **Names that describe when, not what (S6)** — `WorkflowStepNew`/`WorkflowStepNewClass`, `Exercise1.2Types.cs`, `AuditedNotifier2`/`LoggedNotifier2`. Raised twice; not yet fixed. Plan: next exercise, name each type and file for its purpose.
-- [Process] **Suppressions without a reason in the file (S6)** — `#pragma` CA1822/CA1859 suppressions carry only the rule title. The reason given verbally ("unrelated warnings interrupt the experiment") was accepted; it belongs in a one-line comment.
+- [Process] **Confidence calibration (S4, S5, S6)** — in `P1.1-E1` Part A both wrong answers that carried a label were marked **H** (Q1 bonus, Q2). S5: labels were still left off the warm-up and the mini-check (asked three times); the one H-labelled prediction (UTC offset `+05:30`) was correct. S6: **labelling now happens unprompted (progress)**, and `P1.2-E1` Part A misses were mostly at M/L. Still H-and-wrong: warm-up Q2a line 1 and the Q2b reasoning (reversed), Q7b first answer, the second contrast explanation, and the Q7b "interface map" answer. Pattern: H is given to *explanations* that don't cover every observed case. Plan: before saying H, check "does every term in my answer apply to this code, and does it predict the odd case?" **`P1.2-E2` (S6, later):** round-2 Part A answers Q2–Q4 were all H and only partly right (Q4 table mostly wrong); round-3 Q1/Q2 at H were correct. Then **no labels at all** on the P1.2 understanding check or the follow-ups, even after being asked — a regression from the S6 progress. Plan: labels on every answer from P1.3 onward.
+- [Testing] **Tests that cannot fail (S6)** — the warm-up test reused the same step instances in both transitions (passes even if nested equality were by reference), and the first `P1.2-E1` contrast tests were `Assert.True(true)`. Both fixed after review. **Recurred in `P1.2-E2`** one level down: when two checks guard one rule, a test must get past every check except the one under test. The `FromStep` test was caught by `Contains` for three rounds (no second transition, then from/to swapped), and adding the membership check made the `IsStart` test unreachable. The first value-equality test reused the same step objects again. All found by the mentor's guard-removal runs, not by Sarvesh. Habit to build: before submitting, remove each guard yourself and watch its test go red.
+- [Process] **Names that describe when, not what (S6)** — `WorkflowStepNew`/`WorkflowStepNewClass`, `Exercise1.2Types.cs`, `AuditedNotifier2`/`LoggedNotifier2`. `P1.2-E2`: `BaseException` → `BusinessRuleException` after the third mention (progress), but `Exercise12Types` was added and `TerminalTransitionException` (the rule is about the step) remains. Plan: name each new type and file for its purpose before the first commit.
+- [Process] **Suppressions without a reason in the file (S6)** — `#pragma` CA1822/CA1859 suppressions carry only the rule title. The reason given verbally ("unrelated warnings interrupt the experiment") was accepted; it belongs in a one-line comment. Repeated in `P1.2-E2` for CS8524 (`9ed5845`).
+- [Process] **Closing review items completely (S6)** — in `P1.2-E2` several items were raised in two or three consecutive rounds before they were fixed (old `action` argument passed as `comment`, constructor hole reopened in round 2, test file location). Habit to build: before resubmitting, go through the previous review item by item.
 - [Process] **A fix that protects the property but not the object (S5)** — the first BR-08 fix replaced silent data loss with a public mutable `List` (anyone could `Clear()` or overwrite entries), and its test bypassed `MoveToNextStep`. Fixed in the next round. Habit to build: after a fix, ask "what can outside code still do?" and test through the public behaviour.
 - [Process] **Keeping code consistent with the stated design (S5)** — the first `P1.1-E2` code contradicted the design table on four types. Habit to build: re-read the design before submitting code.
 - [P1.6] **Justifying settings one by one (S3)** — moved test settings to `tests/Directory.Build.props` as a group ("all test projects may share them"), which let the duplicate `ImplicitUsings` and the runner.json problem through. Asked three times for a reason per setting; the final reasons were given by the mentor. Plan: in future config/design reviews, Sarvesh justifies each line before submitting.
-- [Process] **Checking researched answers against evidence (S3)** — the first MSBuild-warnings answer was pasted text that repeated a claim (`TreatWarningsAsErrors` covers MSBuild warnings) that Sarvesh's own build output had just disproved; the follow-up summary also conflated the compiler property with the MSBuild one. Resolved for this concept after running the proofs, but the habit to build is: run the experiment first, then write the answer in own words.
+- [Process] **Checking researched answers against evidence (S3)** — the first MSBuild-warnings answer was pasted text that repeated a claim (`TreatWarningsAsErrors` covers MSBuild warnings) that Sarvesh's own build output had just disproved; the follow-up summary also conflated the compiler property with the MSBuild one. Resolved for this concept after running the proofs, but the habit to build is: run the experiment first, then write the answer in own words. S6: the first `P1.2-E2` Q3/Q4 answers skipped the requested experiment and lookup; the second round ran the CS8524/CS8509 experiment cleanly (progress).
 
 - [P1.3] **Deferred execution + closures** — expected the query to use the original `minLength` and list; a deferred query reads the captured variable's current value and the current collection when enumerated. Plan: P1.3 prediction exercise (also a Phase 1 exit criterion).
 - [P1.4] **Rethrowing and error context** — missed that `throw ex;` resets the stack trace (`ERR-2`), that the log message lost the exception, and that the `catch` added no value. Plan: P1.4 exercise.
@@ -231,6 +242,7 @@ Each item stays here until a later exercise shows it is resolved. Items marked S
 - [P2.1] **`async void` and sync-over-async** — said "nothing happens" if an `async void` method throws (it crashes the process); `.Result`/`.Wait()` not identified as problems. Expected at this stage. Plan: P2.1.
 - [P2.2] **Race conditions** — could not predict a lost-update race on `processed++` in `Parallel.ForEachAsync`. Expected at this stage. Plan: P2.2.
 - [P2.5] **Captive dependencies and DI scope validation** — concept unknown; suggested "matching lifetimes" (right direction; correct rule: never depend on a shorter-lived service). Expected at this stage. Plan: P2.5.
+- [P2.5] **Choosing an implementation by key (S6)** — follow-up F2 answer "call the service based on the type of automated step" was vague (a C# type would mean a hierarchy again). Idea given: the step stores an action key as data; a lookup (dictionary now, keyed DI services later) picks the handler. Plan: P2.5 / M2.
 
 <!-- Format: - [P2.1] Why ConfigureAwait(false) is irrelevant in ASP.NET Core app code — seen in P2.1-E1 (YYYY-MM-DD). Plan: prediction exercise. -->
 
@@ -251,12 +263,11 @@ Each item stays here until a later exercise shows it is resolved. Items marked S
 
 ## 7. Upcoming topics (next up)
 
-1. **P1.2** OOP, interfaces, inheritance, polymorphism — IN PROGRESS (`P1.2-E2` next)
-2. **P1.3** Generics, delegates, events, LINQ
-3. **P1.4** Exception handling and resource management
-4. **P1.5** Collections and nullable reference types
+1. **P1.3** Generics, delegates, events, LINQ — next
+2. **P1.4** Exception handling and resource management
+3. **P1.5** Collections and nullable reference types
 
-P1.6 was mastered on 2026-11-08 and P1.1 on 2026-11-14 (see §4).
+P1.6 was mastered on 2026-11-08, P1.1 on 2026-11-14 and P1.2 on 2026-11-28 (see §4).
 
 Order confirmed after the Session 1 calibration diagnostic. No topic is fast-tracked: Phase 1 runs at full depth, with extra time on P1.1 (value vs reference semantics) because later topics depend on it.
 
@@ -267,7 +278,7 @@ Order confirmed after the Session 1 calibration diagnostic. No topic is fast-tra
 | Milestone | Title | Roadmap phase | Status | Started | Completed | Notes |
 |---|---|---|---|---|---|---|
 | M0 | Repository foundation | 1 | COMPLETE | 2026-11-04 | 2026-11-05 | All three "Done when" criteria met and committed (`e83473c`, `d1b6dfe`). Build, test and `dotnet format` pass. |
-| M1 | In-memory console engine | 1 | IN PROGRESS | 2026-11-14 | — | Domain types (definition, step, transition, audit entry, instance, IDs) added in `P1.1-E2`. No "Done when" criterion met yet: no validation (BR-01/02), no transition rules (BR-05/07/10), no console app. |
+| M1 | In-memory console engine | 1 | IN PROGRESS | 2026-11-14 | — | Domain types added in `P1.1-E2`. `P1.2-E2` (`73480dc`): BR-05 and BR-10 enforced and unit-tested; invalid moves and invalid start steps raise domain exceptions (`BusinessRuleException` subclasses); undefined `StepKind` values rejected at creation. Still missing for "Done when": BR-01/02 definition validation, BR-07, the console app (*Reported* → *Closed*/*Rejected*), typed exception properties for console messages, and the `auditTrail` constructor parameter (BR-08: callers can inject history). |
 | M2 | Hosted, async console engine | 2 | NOT STARTED | — | — | |
 | M3 | Web API | 3 | NOT STARTED | — | — | |
 | M4 | SQL Server persistence | 4 | NOT STARTED | — | — | |
@@ -282,18 +293,21 @@ A milestone is complete only when every "Done when" criterion in `PROJECT_SPEC.m
 
 ## 9. Next session plan
 
-### Continue Session 6 — `P1.2-E2` Protect `WorkflowInstance` invariants
+### Session 7 — P1.3 Generics, delegates, events, LINQ
 
-**Before starting:** merge `test/p1.2-dispatch-aaa` into `main` (`git merge --ff-only`) and commit this log update.
+**Before starting:** commit this log update on `main`; delete the squash-merged branch `feat/p1.2-instance-invariants` (`git branch -D`, since a squash merge doesn't register as merged).
 
-**Next exercise: `P1.2-E2` (implemented independently — this is the evidence P1.2 needs for MASTERED)**
-- Move behaviour into the M1 domain so `WorkflowInstance` protects its own invariants: only transitions defined from the current step (BR-05); no moves after a terminal step (BR-10). Today `MoveToNextStep` accepts any `WorkflowStep`.
-- Decide between inheritance and composition for step-kind behaviour, and justify it with a trade-off.
-- Tests through the public behaviour, each able to fail if the rule were missing (§6.2 "tests that cannot fail").
-- Name types and files for their purpose (§6.2).
-- The detailed brief will be given at the start of the exercise.
+**Plan:**
+- Warm-up: one P1.2 retrieval question (two checks guarding one rule: which test reaches which check).
+- P1.3 concept intro, starting from the S1 diagnostic gap: deferred execution + captured variables (§6.2), then generics (constraints, variance preview), delegates (`Func`/`Action`, lambdas, closures) and events.
+- Exercise `P1.3-E1` (prediction + learning tests; detailed brief at the start). Confidence labels on every answer (§6.2).
+- Where it fits naturally, use M1 queries over `Definition.Transitions` (e.g. "available transitions from the current step", needed by the M1 console).
 
-**Then:** P1.2 understanding check (design-decision question); if passed with `P1.2-E2` independent, P1.2 → MASTERED and on to P1.3.
+**Carried over from `P1.2-E2` (fix when convenient, not blocking P1.3):**
+- Rename `TerminalTransitionException` for the rule it describes (terminal **step**); typed properties on the exceptions (instance ID, current step, requested transition) before the M1 console.
+- Remove or justify the `auditTrail` constructor parameter (BR-08).
+- Test for `with { Kind = (StepKind)42 }`; drop the duplicate valid-move test; stop passing `"action1"` as the `comment`; move `WorkflowInstance` behaviour tests out of `EqualitySemanticsTest.cs` into a file named for them; use `CreateWorkflowFixture` more widely.
+- `Exercise12Types` / `Exercise1.2Types.cs` names; reason comment on the CS8524 `#pragma`.
 
 ---
 
@@ -448,7 +462,7 @@ A milestone is complete only when every "Done when" criterion in `PROJECT_SPEC.m
   - Optional ADR `0002`.
 - **Next exercise:** `P1.2-E1` Dispatch and encapsulation, after the P1.2 concept intro (see §9).
 
-### Session 6 — 2026-11-14 to 2026-11-18 (in progress)
+### Session 6 — 2026-11-14 to 2026-11-28
 - **Topics covered:**
   - Warm-up: MSBuild items vs properties (P1.6); nested record equality (P1.1).
   - P1.2 concept intro: encapsulation as protecting invariants (BR-05/BR-10 gap in `MoveToNextStep`); the slot rule (`virtual`/`override`/`new`/`new virtual`/`sealed override`); interface maps; abstract class vs interface; composition over inheritance (decorator preview); `sealed`.
@@ -472,7 +486,18 @@ A milestone is complete only when every "Done when" criterion in `PROJECT_SPEC.m
   - Merge `test/p1.2-dispatch-aaa` (`1606004`) into `main`; commit this log update.
   - Rename `Exercise1.2Types.cs`, `WorkflowStepNew*`, `*Notifier2` for purpose; add reason comments to CA1822/CA1859 suppressions.
   - From S5: `IEquatable<WorkflowDefinition>`; rename `TestMutability_...` (`TST-9`, AAA); redundant `'$(MSBuildProjectName)' != ''` guard; `MoveToNextStep` reads `DateTimeOffset.UtcNow` directly (`TST-2`, `TimeProvider` in Phase 2); optional ADR `0002`.
-- **Next exercise:** `P1.2-E2` Protect `WorkflowInstance` invariants (see §9).
+- **Continued (2026-11-19 to 2026-11-28): `P1.2-E2` Protect `WorkflowInstance` invariants — completed** (see §5 for hint levels and the five review rounds).
+  - **Topics covered:** API shape (`Transition` vs target step); value equality for steps across reloads; enum + switch vs class hierarchy vs composition (trade-off table); CS8509 vs CS8524 and the three options for undefined enum values; bugs vs business outcomes; domain exception design (`ERR-6`), abstract base + sealed leaves; argument guards (`ERR-4`); guard-removal checks.
+  - **Understanding check:**
+    - Part A round 1: Q1 right choice with a wrong reason (reflection); Q2 "we don't want value equality" at H — not supported; Q3 trade-off missing, contradiction between "compiler warns" and a default arm; Q4 answered the enum case, not business-rule violations.
+    - Round 2: Q1 still not the main advantage; Q2(2) answered about the definition, not the steps; Q3/Q4 experiment and lookup skipped; Q4 table both rows "Callers".
+    - Round 3: Q1, Q2 correct at H; CS8524/CS8509 experiment run cleanly. Q3/Q4 then **explained by the mentor at Sarvesh's request** (hint level 4).
+    - P1.2 check: Part 1 (three lines) correct with two precision fixes (`init` accessor, not constructor; `WorkflowStep`, not the `StepKind` enum) and "what each exception carries" unanswered; 2a composition (correct) but missed "all automated steps share one `StepKind`"; 2b surface answer; 2c correct. Follow-ups: F1 equality-after-reload correct, but "add timestamp" went the wrong way (keep behaviour out of the value); `EqualityContract` part correct; F2 right direction, vague on the key. **No confidence labels** on the check or the follow-ups. **Passed.**
+  - **Mistakes and corrections:** start step hard-coded as `"Start"` → taken from the caller and checked against the definition (membership + `IsStart`); BR-10 checked after BR-05 → specific rule first; null transition/start step mapped to a business exception → `ArgumentNullException.ThrowIfNull`; `ThrowIfNull(actor)` let blanks through → `ThrowIfNullOrWhiteSpace`; `Assert.Throws<ArgumentException>` vs `ArgumentOutOfRangeException`; half-guards without their own failing tests (see §6.2); old `action` argument silently became `comment`; the mentor's review text pasted into a test file as a comment → removed; commit types `feature:`/`Exception Handling:` → good squash message `feat: enforce business rules (BR-05, BR-10) and add exception handling` (`73480dc`).
+  - **Best practices introduced:** the domain object protects its own invariants; a rejected operation leaves no partial state; check the specific rule before the general one; reject undefined enum values at creation (`Enum.IsDefined`); keep behaviour out of value objects; guard-removal ("mutation") checks prove each test can fail; exact-type assertions.
+  - **Status changes:** P1.2 `IN PROGRESS` → `MASTERED`. M1 progress: BR-05, BR-10 enforced and tested; domain exceptions in place. §6.2 updated: confidence labels (regression), tests that cannot fail (recurred), naming, suppressions, closing review items (new), choosing an implementation by key (P2.5, new).
+  - **Open items carried over:** see §9 "Carried over from `P1.2-E2`"; delete branch `feat/p1.2-instance-invariants`; this log update is uncommitted.
+- **Next exercise:** `P1.3-E1`, after the P1.3 concept intro (see §9).
 
 <!--
 ### Session N — YYYY-MM-DD
