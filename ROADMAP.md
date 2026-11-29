@@ -32,6 +32,7 @@ This roadmap is **mastery-driven, not calendar-driven**. A topic is finished whe
 - **Assume experience, teach unfamiliar concepts from first principles.** ~5 years of professional C#/.NET/ASP.NET Core work is the baseline; familiarity does not equal mastery.
 - **Trade-offs over dogma.** Every pattern and abstraction must justify its cost.
 - **Realistic scenarios.** Exercises use the Workflow Automation Platform domain (see `PROJECT_SPEC.md`) wherever possible.
+- **Descriptive concept introductions.** At the start of a new topic or session, the theory is explained in depth before any exercise: what the feature is, how it works under the hood (what the compiler or runtime actually does), a small annotated code walk-through with step-by-step output, common pitfalls, and how it connects to concepts already mastered (if relevant). Each exercise question also states which part of the theory it exercises. Brevity is fine in reviews; it is not fine in the first explanation of a concept.
 
 ### 1.3 Definition of "complete"
 
