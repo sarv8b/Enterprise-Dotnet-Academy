@@ -137,6 +137,15 @@ public sealed class WorkflowInstance
         AuditTrail = auditTrail.ToImmutableList();
     }
 
+    public IReadOnlyList<Transition> GetAvailableTransitions()
+    {
+        if (CurrentStep.IsTerminal)
+        {
+            return [];
+        }
+        return Definition.Transitions.Where(t => t.FromStep == CurrentStep).ToList();
+    }
+
     public void MoveToNextStep(Transition transition, string actor, string? comment = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(actor);
